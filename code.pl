@@ -60,6 +60,14 @@ coleccionista(toto, [6], donador(pablito)).
 % 1) Saber qué figuritas tiene una persona. 
 %si fue recibida de otra persona o la consiguió sacándola de un paquete.
 
+queFiguritasTiene(Nombre, Figuritas):-
+    coleccionista(Nombre, _,_),
+    findall(Figurita, tieneFigurita(Nombre, Figurita, _), Figuritas).
+
+tieneFigurita(Nombre, Figurita, Paquete):-
+    coleccionista(Nombre, Paquete, _),
+    member(Figurita, Paquete).
+
 cuantasFiguritasTiene(Nombre, Cuantas):-
     figuritasRecibidas(Nombre, Figuritas1),
     figuritasObtenidas(Nombre, Figuritas2),
@@ -84,9 +92,6 @@ tieneRepetida(Nombre, Figurita) :-
     tieneFigurita(Nombre, Figurita, Paquete2),
     Paquete1 \= Paquete2. 
 
-tieneFigurita(Nombre, Figurita, Paquete):-
-    coleccionista(Nombre, Paquete, _),
-    member(Figurita, Paquete).
 
 
 % 3) Saber si una figurita es rara, que se cumple ante alguna de estas condiciones:
