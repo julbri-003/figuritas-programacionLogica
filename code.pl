@@ -1,15 +1,17 @@
-% Acá va el código
 
-%figurita(Número, Imagen).
-%imagen(Imagen, Formato (basica, brillante, rompecabezas)).
+%figurita/3 (Número, Tipo (basica o brillante), Personajes). 
+%   Ej: figurita(1, esBasica(), [myMelody, kitty])
+
+%figurita/2(Numero, Tipo). 
+%Ej: figurita(7, esRompecabezas(restaurante)).
+
 %esBasica(). 
 %esBrillante().
 %esRompecabezas().
+
 %coleccionista(Nombre, ListaDeFiguritas, MétodoDeAdquisición).
 %paquete(NumeroDePaquete).
 %donador(Nombre). 
-
-%coleccion(Coleccionista, NumeroFigurita, Orden).
 
 %Andy consiguió las figuritas 2 y 4 en su primer paquete, la 7 y la 6 en el segundo, y la 8, 1, 3 y 5 en el tercero.
 coleccionista(andy, [2, 4], paquete(1)).
