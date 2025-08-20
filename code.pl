@@ -1,6 +1,6 @@
 
-%figurita/3 (Número, Tipo (basica o brillante), Personajes). 
-%   Ej: figurita(1, esBasica(), [myMelody, kitty])
+%figurita/3 (Número, Tipo (Personajes)). 
+%   Ej: figurita(1, esBasica([myMelody, kitty]))
 
 %figurita/2(Numero, Tipo). 
 %Ej: figurita(7, esRompecabezas(restaurante)).
@@ -127,3 +127,141 @@ cantidadConFigurita(Figurita, Cuantos):- %se podria/ tendria q poner setof en ve
 coleccionistasConFigurita(Nombre, Paquete, Figurita):-
     (coleccionista(Nombre, Paquete, _), 
     member(Figurita, Paquete)).
+
+
+%figurita/2 (Número, Tipo([Personajes])). 
+%   Ej: figurita(1, esBasica([myMelody, kitty]))
+
+%figurita/2(Numero, Tipo). 
+%   Ej: figurita(7, esRompecabezas(restaurante)).
+
+% La 1 es una figurita básica que incluye a los personajes kitty y keroppi.
+figurita(1, esBasica([kitty, keroppi])).
+
+% La 2 es una figurita brillante y aparece kitty. 
+figurita(2, esBrillante(kitty)).
+
+% La 3 es una figurita brillante y aparece myMelody.
+figurita(3, esBrillante(myMelody)).
+
+% La 4 es una figurita básica que no incluye a ningún personaje.
+figurita(4, esBasica).
+
+% Hay 3 figuritas que conforman un rompecabezas de un restaurante: son la 5, la 6 y la 7.
+figurita(5, esRompecabezas(restaurante)).
+figurita(6, esRompecabezas(restaurante)).
+figurita(7, esRompecabezas(restaurante)).
+
+% La 8 es una figurita básica que incluye a todos los personajes de la franquicia.
+figurita(8, esBasica([kitty, cinnamoroll, badtzMaru, keroppi, pompompurin, gudetama, myMelody, littleTwinStars, kuromi ])).
+
+% Popularidades de los personajes: popularidad(Personaje, Popularidad).
+popularidad(kitty, 5).
+popularidad(cinnamoroll, 4).
+popularidad(badtzMaru, 2).
+popularidad(keroppi, 3).
+popularidad(pompompurin, 4). 
+popularidad(gudetama, 1).
+popularidad(myMelody, 3).
+popularidad(littleTwinStars, 2).
+popularidad(kuromi, 5).
+
+% 5) saber si una figurita es valiosa, que se cumple si es rara o si el nivel de atractivo de su imagen es mayor a 7. 
+
+esValiosa(NumeroDeFigurita):-
+    tieneFigurita(_, NumeroDeFigurita, _),
+    esRara(NumeroDeFigurita).
+
+esValiosa(NumeroDeFigurita):-
+    tieneFigurita(_, NumeroDeFigurita, _),
+    nivelDeAtractivo(NumeroDeFigurita, NivelDeAtractivo),
+    NivelDeAtractivo > 7.
+
+nivelDeAtractivo(NumeroDeFigurita, Nivel):-
+    figurita(NumeroDeFigurita, Tipo),
+    nivelDeAtractivoPorTipo(NumeroDeFigurita, Tipo, Atractivo).
+
+% Si se trata de una imagen brillante, su atractivo es 5 multiplicado por la popularidad del personaje de la imagen,
+nivelDeAtractivoPorTipo(NumeroDeFigurita, esBrillante(Personaje), Atractivo):-
+    popularidad(Personaje, Popularidad),
+    Atractivo is 5 * Popularidad.
+
+% mientras que para las básicas es la suma de la popularidad de cada personaje que aparezca.
+nivelDeAtractivoPorTipo(NumeroDeFigurita, esBasica(Personajes), Atractivo):-
+    findall(Popularidad, popularidadDelPersonaje(Personajes, Popularidad), ListaDePopularidades),
+    sumlist(ListaDePopularidad, Atractivo).
+
+popularidadDelPersonaje(Personajes, Popularidad):-
+    member(Personaje, Personajes),
+    popularidad(Personaje, Popularidad).
+
+% Si se trata de una parte de un rompecabezas, el atractivo es 2 si el rompecabezas tiene hasta 2 partes; 
+nivelDeAtractivoPorTipo(NumeroDeFigurita, esRompecabezas(Imagen), 2):-
+    figurita(NumeroDeFigurita, esRompecabezas(Imagen)),
+    figurita(OtroNumero, esRompecabezas(Imagen)).
+
+% si tiene más partes su atractivo es 0.
+nivelDeAtractivoPorTipo(NumeroDeFigurita, esRompecabezas(Imagen), 0):-
+    findall(NumeroDeFigurita, figurita(NumeroDeFigurita, esRompecabezas(Imagen)), PartesDelRompecabezas),
+    length(PartesDelRompecabezas,CantidadDePartes),
+    CantidadDePartes > 2.
+
+
+% 6) Relacionar a una persona con la imagen más atractiva de las figuritas que tiene.
+
+imagenMasAtractiva(Imagen, Coleccionista):-
+    queFiguritasTiene(Coleccionista, Figuritas),
+    member(FiguritaMasAtractiva, Figuritas),
+    forall(tieneFigurita(Coleccionista, OtraFigurita, _), figuritaGanadora(FiguritaMasAtractiva, OtraFigurita)),
+    figurita(FiguritaMasAtractiva, Imagen).
+
+figuritaGanadora(FiguritaMasAtractiva, OtraFigurita):-
+    nivelDeAtractivo(FiguritaMasAtractiva, AtractivoMasAlto),
+    nivelDeAtractivo(OtraFigurita, OtroAtractivo),
+    AtractivoMasAlto >= OtroAtractivo.
+
+% 7) Para una persona, dado un paquete con figuritas o un canje posible con otra persona (en el que se detalla las figuritas que entrega cada uno) 
+% saber qué tan interesante le resulta, 
+% lo que se calcula como la sumatoria del atractivo de las imágenes de las figuritas que recibe la persona y que no tenga,
+% más un plus de 20 puntos si allí se incluye alguna figurita rara.
+
+%canje([2,4,7]).
+%paqueteConFiguritas([5,8,9]).
+% si es canje
+queTanInteresante(Coleccionista, canje(FiguritasQueRecibe), Interes):-
+    queFiguritasTiene(Coleccionista, Figuritas),
+    yaLaTiene(FiguritasQueRecibe, Figuritas, LasQueNoTiene),
+    calcularInteres(LasQueNoTiene, Figuritas, Interes).
+
+% si es por paquete
+queTanInteresante(Coleccionista, paquete(FiguritasQueRecibe), Interes):-
+    queFiguritasTiene(Coleccionista, Figuritas),
+    yaLaTiene(FiguritasQueRecibe, Figuritas, LasQueNoTiene),
+    calcularInteres(LasQueNoTiene, Figuritas, Interes).
+
+% si tiene una rara
+calcularInteres(LasQueNoTiene, Figuritas, Interes):-
+    findall(Atractivo, nivelDeAtractivoDeFigurita(Figuritas, Atractivo), ListaDeAtractivos),
+    sumlist(ListaDeAtractivos, TotalDeAtractivo),
+    esRara(FiguritaRara),
+    member(FiguritaRara, LasQueNoTiene),
+    Interes is TotalDeAtractivo + 20.
+
+%si no tiene una rara
+calcularInteres(LasQueNoTiene, Figuritas, Interes):-
+    findall(Atractivo, nivelDeAtractivoDeFigurita(Figuritas, Atractivo), ListaDeAtractivos),
+    sumlist(ListaDeAtractivos, Interes).
+
+nivelDeAtractivoDeFigurita(Figuritas, Atractivo):-
+    member(Figurita, Figuritas),
+    nivelDeAtractivo(Figurita, Atractivo).
+
+yaLaTiene([], _, []).  % caso base: no recibo nada → lista vacía
+
+yaLaTiene([C|Recibe], Tiene, LasQueNoTiene) :-
+    member(C, Tiene),                 % si ya la tiene
+    yaLaTiene(Recibe, Tiene, LasQueNoTiene). % sigo sin guardarla
+
+yaLaTiene([C|Recibe], Tiene, [C|LasQueNoTiene]) :-
+    not(member(C, Tiene)),              % si no la tiene
+    yaLaTiene(Recibe, Tiene, LasQueNoTiene).
