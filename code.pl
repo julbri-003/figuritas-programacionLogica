@@ -238,19 +238,24 @@ figuritaGanadora(FiguritaMasAtractiva, OtraFigurita):-
 %canje([2,4,7]).
 %paqueteConFiguritas([5,8,9]).
 % si es canje
-queTanInteresante(Coleccionista, canje(FiguritasQueRecibe), Interes):-
+esInteresante(Coleccionista, canje(FiguritasQueRecibe), Interes):-
     queFiguritasTiene(Coleccionista, Figuritas),
-    yaLaTiene(FiguritasQueRecibe, Figuritas, LasQueNoTiene),
-    calcularInteres(LasQueNoTiene, Figuritas, Interes).
+    findall(FiguritaNueva, figuritaNueva(FiguritaNueva, Coleccionista, FiguritasQueRecibe), FiguritasNuevas),
+    interes(LasQueNoTiene, Figuritas, Interes).
 
 % si es por paquete
-queTanInteresante(Coleccionista, paquete(FiguritasQueRecibe), Interes):-
-    queFiguritasTiene(Coleccionista, Figuritas),
-    yaLaTiene(FiguritasQueRecibe, Figuritas, LasQueNoTiene),
-    calcularInteres(LasQueNoTiene, Figuritas, Interes).
+esInteresante(Coleccionista, paquete(FiguritasQueRecibe), Interes):-
+    quFiguritasTiene(Coleccionista, Figuritas),
+    findall(FiguritaNueva, figuritaNueva(FiguritaNueva, Coleccionista, FiguritasQueRecibe), FiguritasNuevas),
+    interes(FiguritasNuevas, Figuritas, Interes).
+
+figuritaNueva(FiguritaNueva, Coleccionista, FiguritasQueRecibe) :-
+    member(FiguritaNueva, FiguritasQueRecibe ),
+    queFiguritasTiene(Coleccionista, FiguritasQueTiene),
+    not(member(FiguritaNueva, FiguritasQueTiene)).
 
 % si tiene una rara
-calcularInteres(LasQueNoTiene, Figuritas, Interes):-
+interes(FiguritasNuevas, Figuritas, Interes):-
     findall(Atractivo, nivelDeAtractivoDeFigurita(Figuritas, Atractivo), ListaDeAtractivos),
     sumlist(ListaDeAtractivos, TotalDeAtractivo),
     esRara(FiguritaRara),
@@ -258,20 +263,10 @@ calcularInteres(LasQueNoTiene, Figuritas, Interes):-
     Interes is TotalDeAtractivo + 20.
 
 %si no tiene una rara
-calcularInteres(LasQueNoTiene, Figuritas, Interes):-
+interes(FiguritasNuevas, Figuritas, Interes):-
     findall(Atractivo, nivelDeAtractivoDeFigurita(Figuritas, Atractivo), ListaDeAtractivos),
     sumlist(ListaDeAtractivos, Interes).
 
 nivelDeAtractivoDeFigurita(Figuritas, Atractivo):-
     member(Figurita, Figuritas),
     nivelDeAtractivo(Figurita, Atractivo).
-
-yaLaTiene([], _, []).  
-
-yaLaTiene([C|Recibe], Tiene, LasQueNoTiene) :-
-    member(C, Tiene),                
-    yaLaTiene(Recibe, Tiene, LasQueNoTiene). 
-
-yaLaTiene([C|Recibe], Tiene, [C|LasQueNoTiene]) :-
-    not(member(C, Tiene)),              
-    yaLaTiene(Recibe, Tiene, LasQueNoTiene).
