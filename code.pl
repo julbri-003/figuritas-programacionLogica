@@ -58,15 +58,25 @@ coleccionista(toto, [6], donador(pablito)).
 %La figurita 9 no la tiene nadie.
 
 % 1) Saber qué figuritas tiene una persona. 
-%si fue recibida de otra persona o la consiguió sacándola de un paquete.
+%si fue recibida de otra persona o la consiguió sacándola de un paquete.  
 
 queFiguritasTiene(Nombre, Figuritas):-
     coleccionista(Nombre, _,_),
     findall(Figurita, tieneFigurita(Nombre, Figurita, _), Figuritas).
 
-tieneFigurita(Nombre, Figurita, Paquete):-
-    coleccionista(Nombre, Paquete, _),
-    member(Figurita, Paquete).
+%tieneFigurita(Nombre, Figurita, Paquete):-
+    %coleccionista(Nombre, Paquete, _),
+    %member(Figurita, Paquete).
+
+%correccion:
+tieneFigurita(Nombre, Figurita, paquete(Paquete)):-
+    coleccionista(Nombre, Figuritas, paquete(Paquete)),
+    member(Figurita, Figuritas).
+
+tieneFigurita(Nombre, Figurita, donador(Donador)):-
+    coleccionista(Nombre, Figuritas, donador(Donador)),
+    member(Figurita, Figuritas).
+
 
 cuantasFiguritasTiene(Nombre, Cuantas):-
     figuritasRecibidas(Nombre, Figuritas1),
@@ -84,19 +94,18 @@ figuritasObtenidas(Nombre, Cantidad):-
     length(FiguritasObtenidas, Cantidad).
 
 
+
 % 2) Relacionar a una persona con una figurita si la tiene repetida, 
 %que se cumple cuando consiguió la figurita en cuestión más de una vez.
 
 tieneRepetida(Nombre, Figurita) :-
-    tieneFigurita(Nombre, Figurita, Paquete1),
-    tieneFigurita(Nombre, Figurita, Paquete2),
-    Paquete1 \= Paquete2. 
-
+    tieneFigurita(Nombre, Figurita, FormaDeObtencion),
+    tieneFigurita(Nombre, Figurita, FormaDeObtencion2),
+    FormaDeObtencion \= FormaDeObtencion2. 
 
 
 % 3) Saber si una figurita es rara, que se cumple ante alguna de estas condiciones:
-%nadie la consiguió en los primeros 2 paquetes que abrió,
-%menos de la mitad de las personas que coleccionan las figuritas la consiguieron, y nadie la tiene repetida.
+% nadie la consiguió en los primeros 2 paquetes que abrió,
 
 esRara(Figurita):-
     tieneFigurita(_, Figurita, _),
@@ -108,6 +117,7 @@ laConsiguioRapido(Figurita):-
     member(Figurita, Figuritas),
     NumeroDePaquete =< 2.
 
+% menos de la mitad de las personas que coleccionan las figuritas la consiguieron, y nadie la tiene repetida.
 esRara(Figurita):-
     totalColeccionistas(Total),
     cantidadConFigurita(Figurita, Cuantos),
@@ -115,7 +125,7 @@ esRara(Figurita):-
     Cuantos < Mitad,
     not(tieneRepetida(_, Figurita)).
 
- %findall se reemplaza por setof cuando no queres q se repitan elementos de la lista
+% findall se reemplaza por setof cuando no queres q se repitan elementos de la lista
 totalColeccionistas(Total) :-
     setof(Nombre, coleccionista(Nombre, _, _), ListaColeccionistas),
     length(ListaColeccionistas, Total).
