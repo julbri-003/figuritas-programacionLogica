@@ -256,12 +256,12 @@ nivelDeAtractivoDeFigurita(Figuritas, Atractivo):-
     member(Figurita, Figuritas),
     nivelDeAtractivo(Figurita, Atractivo).
 
-yaLaTiene([], _, []).  % caso base: no recibo nada → lista vacía
+yaLaTiene([], _, []).  
 
 yaLaTiene([C|Recibe], Tiene, LasQueNoTiene) :-
-    member(C, Tiene),                 % si ya la tiene
-    yaLaTiene(Recibe, Tiene, LasQueNoTiene). % sigo sin guardarla
+    member(C, Tiene),                
+    yaLaTiene(Recibe, Tiene, LasQueNoTiene). 
 
 yaLaTiene([C|Recibe], Tiene, [C|LasQueNoTiene]) :-
-    not(member(C, Tiene)),              % si no la tiene
+    not(member(C, Tiene)),              
     yaLaTiene(Recibe, Tiene, LasQueNoTiene).
