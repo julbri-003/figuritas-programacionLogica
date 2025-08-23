@@ -235,19 +235,19 @@ figuritaGanadora(FiguritaMasAtractiva, OtraFigurita):-
 % lo que se calcula como la sumatoria del atractivo de las imágenes de las figuritas que recibe la persona y que no tenga,
 % más un plus de 20 puntos si allí se incluye alguna figurita rara.
 
-%canje([2,4,7]).
+%canje([fig q recibe], [fig q entrega]).
 %paqueteConFiguritas([5,8,9]).
 % si es canje
-esInteresante(Coleccionista, canje(FiguritasQueRecibe), Interes):-
+esInteresante(Coleccionista, canje(FiguritasQueRecibe, _), Interes):-
     queFiguritasTiene(Coleccionista, Figuritas),
     findall(FiguritaNueva, figuritaNueva(FiguritaNueva, Coleccionista, FiguritasQueRecibe), FiguritasNuevas),
-    interes(LasQueNoTiene, Figuritas, Interes).
+    interes(FiguritasNuevas, Interes).
 
 % si es por paquete
 esInteresante(Coleccionista, paquete(FiguritasQueRecibe), Interes):-
-    quFiguritasTiene(Coleccionista, Figuritas),
+    queFiguritasTiene(Coleccionista, Figuritas),
     findall(FiguritaNueva, figuritaNueva(FiguritaNueva, Coleccionista, FiguritasQueRecibe), FiguritasNuevas),
-    interes(FiguritasNuevas, Figuritas, Interes).
+    interes(FiguritasNuevas, Interes).
 
 figuritaNueva(FiguritaNueva, Coleccionista, FiguritasQueRecibe) :-
     member(FiguritaNueva, FiguritasQueRecibe ),
@@ -255,18 +255,117 @@ figuritaNueva(FiguritaNueva, Coleccionista, FiguritasQueRecibe) :-
     not(member(FiguritaNueva, FiguritasQueTiene)).
 
 % si tiene una rara
-interes(FiguritasNuevas, Figuritas, Interes):-
-    findall(Atractivo, nivelDeAtractivoDeFigurita(Figuritas, Atractivo), ListaDeAtractivos),
+interes(FiguritasNuevas, Interes):-
+    findall(Atractivo, nivelDeAtractivoDeFigurita(FiguritasNuevas, Atractivo), ListaDeAtractivos),
     sumlist(ListaDeAtractivos, TotalDeAtractivo),
     esRara(FiguritaRara),
-    member(FiguritaRara, LasQueNoTiene),
+    member(FiguritaRara, FiguritasNuevas),
     Interes is TotalDeAtractivo + 20.
 
 %si no tiene una rara
-interes(FiguritasNuevas, Figuritas, Interes):-
-    findall(Atractivo, nivelDeAtractivoDeFigurita(Figuritas, Atractivo), ListaDeAtractivos),
+interes(FiguritasNuevas, Interes):-
+    findall(Atractivo, nivelDeAtractivoDeFigurita(FiguritasNuevas, Atractivo), ListaDeAtractivos),
     sumlist(ListaDeAtractivos, Interes).
 
 nivelDeAtractivoDeFigurita(Figuritas, Atractivo):-
     member(Figurita, Figuritas),
     nivelDeAtractivo(Figurita, Atractivo).
+
+% 8) Queremos hacer un análisis elemental sobre canjes posibles y paquetes nuevos, que consiste en ver si es válido, 
+% lo que implica que ambas personas tienen las figuritas que dicen dar en el caso de un canje, y que las figuritas 
+% existen en el album en el caso de un paquete.
+
+%canje
+canjeValido(Coleccionista, Donador, canje(FiguritasQueRecibe, FiguritasQueEntrega)):-
+    queFiguritasTiene(Coleccionista, FiguritasDelColeccionista),
+    queFiguritasTiene(Donador, FiguritasDelDonador),
+    forall(member(Figurita, FiguritasQueEntrega), member(Figurita, FiguritaDelColeccionista)),
+    forall(member(Figurita2, FiguritasQueRecibe), member(Figurita2, FiguritaDelDonador)).
+
+%paquete
+paqueteValido(paqueteConFiguritas(Figuritas)):-
+    forall(member(NumeroDeFigurita, Figuritas), figurita(NumeroDeFigurita, _)).
+
+% 9) Verificar si una persona hace negocio con un canje, si a partir de dicho canje consigue alguna figurita valiosa, 
+% y todas las figuritas que le da a la otra persona en ese canje no son valiosas.
+
+esNegocio(Coleccionista, canje(FiguritasQueRecibe, FiguritasQueEntrega)):-
+    member(FiguritaValiosa, FiguritasQueRecibe),
+    esValiosa(FiguritaValiosa),
+    not(tieneFigurita(Coleccionista, FiguritaValiosa, _)),
+    forall(member(FiguritaNoValiosa, FiguritaQueEntrega), not(esValiosa(FiguritaNoValiosa))).
+
+% 10) Saber si una persona necesita con urgencia una figurita, lo cual se cumple si le falta esa figurita y…
+% o bien ya consiguió todas las restantes figuritas del álbum,
+% o bien forma parte de un mismo rompecabezas de otra figurita que sí consiguió.
+
+% tiene el resto del album
+necesitaConUrgencia(Coleccionista, Figurita):-
+    queFiguritasTieneSinRepes(Coleccionista , FiguritasQueTiene),
+    not(member(Figurita , FiguritasQueTiene)),
+    findall(NumeroDeFigurita , figurita(NumeroDeFigurita, _) , AlbumDeFiguritas),
+    member(Figurita , AlbumDeFiguritas),
+    length(AlbumDeFiguritas , CantidadDeFiguritasDelAlbum),
+    length(FiguritasQueTiene , CantidadDeFiguritasQueTiene),
+    CantidadDelAlbum is CantidadDeFiguritasDelAlbum -1,
+    sonLoMismo(CantidadDelAlbum, CantidadDeFiguritasQueTiene ).
+
+sonLoMismo(CantidadDelAlbum, CantidadDeFiguritasQueTiene ).
+
+queFiguritasTieneSinRepes(Coleccionista, FiguritasQueTiene):-
+    coleccionista(Nombre, _,_),
+    setof(Figurita , tieneFigurita(Nombre , Figurita, _) , Figuritas).
+
+
+%tiene ese rompecabezas
+necesitaConUrgencia(Coleccionista, Figurita):-
+    queFiguritasTiene(Coleccionista, FiguritasQueTiene),
+    not(member(Figurita , FiguritasQueTiene)),
+    member(FiguritaDelRompecabezas, FiguritasQueTiene),
+    figurita(FiguritaDelRompecabezas, rompecabezas(Imagen)),
+    figurita(Figurita, rompecabezas(Imagen)).
+
+% 11) Saber si una persona es una amenaza, que será cierto si dado un conjunto de canjes hace negocio con alguno de ellos
+% y además en todos estos canjes sale ganando, porque fue más interesante lo que obtuvo que lo que dio a cambio.
+
+%[canje(), canje(), ...]
+esUnaAmenaza(Coleccionista, Canjes):-
+    coleccionista(Coleccionista, _,_),
+    member(Canje, Canjes),
+    esNegocio(Coleccionista, Canje),
+    forall(member(OtroCanje, Canjes), saleGanando(Coleccionista, OtroCanje)).
+
+saleGanando(Coleccionista, canje(FiguritasQueRecibe, FiguritasQueEntrega)):-
+    esInteresante(Coleccionista, canje(FiguritasQueRecibe, _) , InteresQueRecibe),
+    interes(FiguritasQueEntrega, InteresQueEntrega),
+    InteresQueRecibe > InteresQueEntrega.
+
+% 12) Encontrar los posibles canjes válidos que podría hacer una persona con otra para conseguir algunas figuritas,
+% dando a cambio al menos una figurita que tenga repetida y teniendo en cuenta que la otra persona estaría dispuesta a hacer el canje
+% según cuál (o cuáles) sean sus estilos de coleccionismo. Con que se verifique que la persona posea alguna de estos estilos es suficiente:
+
+% clásico: No tiene ninguna de las figuritas que recibiría
+% descartador: Sólo estaría entregando figuritas repetidas
+% cazafortunas: Alguna de las figuritas que recibiría es valiosa
+% urgido: Recibiría al menos una figurita que necesita con urgencia
+
+%coleccionista(Estilo).
+estiloColeccionista(flor, clasico).
+estiloColeccionista(bobby, descartador).
+estiloColeccionista(toto, cazafortunas).
+estiloColeccionista(andy, urgido).
+
+canjesValidos(Coleccionista , Donador , CanjesValidos):-
+    queFiguritasTiene(Coleccionista, FiguritasColeccionista),
+    queFiguritasTiene(Donador, FiguritasDonador),
+    findall(Figuritas, posiblesEntregas(Coleccionista, Figuritas), PosiblesEntregas), %dar al menos una repetida
+    dispuestoACanje(Donador, FiguritasDaColeccionista, FiguritasDaDonador). %condicion 
+    
+    
+dispuestoCanje(Donador, FiguritasDaColeccionista, FiguritasDaDonador):-
+
+
+posiblesEntregas(Coleccionista, PosiblesEntregas):-
+    queFiguritasTiene(Coleccionista, FiguritasColeccionista),
+    tieneRepetida(Coleccionista, FiguritaRepe).
+
