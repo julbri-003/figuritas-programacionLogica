@@ -64,7 +64,7 @@ queFiguritasTiene(Nombre, Figuritas):-
     coleccionista(Nombre, _,_),
     findall(Figurita, tieneFigurita(Nombre, Figurita, _), Figuritas).
 
-%tieneFigurita(Nombre, Figurita, Paquete):-
+%tieneFigurita(Nombre, Figurita, Paquete)-
     %coleccionista(Nombre, Paquete, _),
     %member(Figurita, Paquete).
 
@@ -121,14 +121,19 @@ laConsiguioRapido(Figurita):-
 esRara(Figurita):-
     totalColeccionistas(Total),
     cantidadConFigurita(Figurita, Cuantos),
-    Mitad is Total/2,
-    Cuantos < Mitad,
+    Cuantos < Total / 2,
     not(tieneRepetida(_, Figurita)).
 
 % findall se reemplaza por setof cuando no queres q se repitan elementos de la lista
+%totalColeccionistas(Total)- 
+%    setof(Nombre, coleccionista(Nombre, _, _), ListaColeccionistas),
+%    length(ListaColeccionistas, Total). 
+
 totalColeccionistas(Total) :-
-    setof(Nombre, coleccionista(Nombre, _, _), ListaColeccionistas),
-    length(ListaColeccionistas, Total).
+    findall(Nombre, coleccionista(Nombre, _, _), Nombres),
+    sort(Nombres, Lista), % sort elimina repetidos y ordena
+    length(Lista, Total).
+    
 
 cantidadConFigurita(Figurita, Cuantos):- %se podria/ tendria q poner setof en vez de findall
     setof(Nombre, coleccionistasConFigurita(Nombre, Paquete, Figurita), ListaDeColeccionistasDeFigurita),
@@ -187,7 +192,7 @@ esValiosa(NumeroDeFigurita):-
     nivelDeAtractivo(NumeroDeFigurita, NivelDeAtractivo),
     NivelDeAtractivo > 7.
 
-nivelDeAtractivo(NumeroDeFigurita, Nivel):-
+nivelDeAtractivo(NumeroDeFigurita, Atractivo):-
     figurita(NumeroDeFigurita, Tipo),
     nivelDeAtractivoPorTipo(NumeroDeFigurita, Tipo, Atractivo).
 
