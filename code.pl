@@ -349,10 +349,10 @@ saleGanando(Coleccionista, canje(FiguritasQueRecibe, FiguritasQueEntrega)):-
 % dando a cambio al menos una figurita que tenga repetida y teniendo en cuenta que la otra persona estaría dispuesta a hacer el canje
 % según cuál (o cuáles) sean sus estilos de coleccionismo. Con que se verifique que la persona posea alguna de estos estilos es suficiente:
 
-% clásico: No tiene ninguna de las figuritas que recibiría
-% descartador: Sólo estaría entregando figuritas repetidas
-% cazafortunas: Alguna de las figuritas que recibiría es valiosa
-% urgido: Recibiría al menos una figurita que necesita con urgencia
+% clásico: No tiene ninguna de las figuritas que recibiría % las q le das no las puede tener
+% descartador: Sólo estaría entregando figuritas repetidas % las q entrega ya las tiene repetidas
+% cazafortunas: Alguna de las figuritas que recibiría es valiosa % das una figurita valiosa
+% urgido: Recibiría al menos una figurita que necesita con urgencia 
 
 %coleccionista(Estilo).
 estiloColeccionista(flor, clasico).
@@ -361,16 +361,87 @@ estiloColeccionista(toto, cazafortunas).
 estiloColeccionista(andy, urgido).
 
 canjesValidos(Coleccionista , Donador , CanjesValidos):-
+    estiloColeccionista(Donador, Estilo),
+    canjesSegunEstilo(Estilo, Donador, Coleccionista, CanjesValidos).
+
+%%%Estilo descartador
+canjesSegunEstilo(descartador, Donador, Coleccionista, CanjesValidos):-
+    findall(Repetida, tieneRepetida(Donador, Repetida), Repetidas), %lista de las que tiene repetida
+    tieneRepetida(Coleccionista, RepetidaColeccionista),
+    findall(CanjeValido, armarCanje(Repetidas, RepetidasColeccionista, CanjeValido), CanjesValidos).
+
+armarCanje(Repetidas, RepetidaColeccionista, canje(Repetidas, FiguritasEntrega)):-
+    member(RepetidaColeccionista, FiguritasQueEntrega),
+    queFiguritasTiene(Coleccionista, FiguritasColeccionista),
+    forall(member(Figurita, FiguritaEntrega), perteneceColeccionista(Figurita, FiguritasColeccionista) ).
+    
+perteneceColeccionista(Figurita, FiguritasColeccionista):-
+    member(Figurita, FiguritasColeccionista),
+    figurita(Figurita, _).
+
+
+%Estilo Cazafortunas
+canjesSegunEstilo(cazafortunas, Donador, Coleccionista, CanjesValidos):-
     queFiguritasTiene(Coleccionista, FiguritasColeccionista),
     queFiguritasTiene(Donador, FiguritasDonador),
-    findall(Figuritas, posiblesEntregas(Coleccionista, Figuritas), PosiblesEntregas), %dar al menos una repetida
-    dispuestoACanje(Donador, FiguritasDaColeccionista, FiguritasDaDonador). %condicion 
-    
-    
-dispuestoCanje(Donador, FiguritasDaColeccionista, FiguritasDaDonador):-
+    findall(CanjeValido, armarCanje2(FiguritasDonador, FiguritasColeccionista, CanjeValido), CanjesValidos).
 
+armarCanje2(FiguritasDonador, FiguritasColeccionista, canje(FiguritaRecibe, FiguritaEntrega)):-
+    member(FiguritaColeccionista, FiguritasColeccionista),
+    esValiosa(FiguritaColeccionista),
+    member(FiguritaColeccionista, FiguritaEntrega),
+    forall(member(Figurita2, FiguritaEntrega), perteneceColeccionista(Figurita2, FiguritasColeccionista)),
+    forall(member(Figurita, FiguritaReciba), perteneceColeccionista(Figurita, FiguritasDonador)).
 
-posiblesEntregas(Coleccionista, PosiblesEntregas):-
+%Estilo urgido
+canjesSegunEstilo(urgido, Donador, Coleccionista, CanjesValidos):-
     queFiguritasTiene(Coleccionista, FiguritasColeccionista),
-    tieneRepetida(Coleccionista, FiguritaRepe).
+    queFiguritasTiene(Donador, FiguritasDonador),
+    findall(CanjeValido, armarCanje3(FiguritasDonador, FiguritasColeccionista, CanjeValido), CanjesValidos).
+
+armarCanje3(FiguritasDonador, FiguritasColeccionista, canje(FiguritaRecibe, FiguritaEntrega)):-
+    member(FiguritaColeccionista, FiguritasColeccionista),
+    necesitaConUrgencia(Donador, FiguritaColeccionista),
+    member(FiguritaColeccionista, FiguritaEntrega),
+    forall(member(Figurita2, FiguritaEntrega), perteneceColeccionista(Figurita2, FiguritasColeccionista)),
+    forall(member(Figurita, FiguritaReciba), perteneceColeccionista(Figurita, FiguritasDonador)).
+
+
+%Estilo clasico
+canjesSegunEstilo(clasico, Donador, Coleccionista, CanjesValidos):-
+    queFiguritasTiene(Coleccionista, FiguritasColeccionista),
+    queFiguritasTiene(Donador, FiguritasDonador),
+    findall(CanjeValido, armarCanje4(FiguritasDonador, FiguritasColeccionista, CanjeValido), CanjesValidos).
+
+armarCanje4(FiguritasDonador, FiguritasColeccionista, canje(FiguritaRecibe, FiguritaEntrega)):-
+    forall(member(Figurita2, FiguritaEntrega), not(member(Figurita2, FiguritasDonador))),
+    forall(member(Figurita, FiguritaReciba), perteneceColeccionista(Figurita, FiguritasDonador)).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+canjesValidos(Coleccionista, Donador, Canjes) :-
+    estiloColeccionista(Donador, Estilo),
+    queFiguritasTiene(Coleccionista, FiguritasColeccionista),
+    queFiguritasTiene(Donador, FiguritasDonador),
+    findall(canje([Recibe],[Entrega]),
+        seleccionCanje(Estilo, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega),
+        Canjes).
+
+seleccionCanje(Estilo, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega):-
+    member(Entrega, FiguritasColeccionista),
+    member(Recibe, FiguritasDonador),
+    cumpleEstilo(Estilo, Donador, [Recibe], [Entrega]).
+
+cumpleEstilo(clasico, Donador, Recibe, _) :-
+    queFiguritasTiene(Donador, FiguritasDonador),
+    forall(member(Figurita, Recibe), not(member(Figurita, FiguritasDonador))).
+
+cumpleEstilo(descartador, Donador, _, Entrega) :-
+    forall(member(Figurita, Entrega), tieneRepetida(Donador, Figurita)).
+
+cumpleEstilo(cazafortunas, _, Recibe, _) :-
+    member(Figurita, Recibe), esValiosa(Figurita).
+
+cumpleEstilo(urgido, Donador, Recibe, _) :-
+    member(Figurita, Recibe), necesitaConUrgencia(Donador, Figurita).
 
