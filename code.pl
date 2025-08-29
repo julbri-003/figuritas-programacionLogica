@@ -445,3 +445,6 @@ cumpleEstilo(cazafortunas, _, Recibe, _) :-
 cumpleEstilo(urgido, Donador, Recibe, _) :-
     member(Figurita, Recibe), necesitaConUrgencia(Donador, Figurita).
 
+%%%% si tuviera q cumplir todos se puede agregar algo asi, reemplazo cumpleEstilo por cumpleTodos
+cumpleTodosLosEstilos(Donador, Recibe, Entrega) :-
+    forall(estiloColeccionista(Donador, Estilo), cumpleEstilo(Estilo, Donador, Recibe, Entrega)).
