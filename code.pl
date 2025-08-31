@@ -204,10 +204,10 @@ nivelDeAtractivoPorTipo(NumeroDeFigurita, esBrillante(Personaje), Atractivo):-
 % mientras que para las básicas es la suma de la popularidad de cada personaje que aparezca.
 nivelDeAtractivoPorTipo(NumeroDeFigurita, esBasica(Personajes), Atractivo):-
     findall(Popularidad, popularidadDelPersonaje(Personajes, Popularidad), ListaDePopularidades),
-    sumlist(ListaDePopularidad, Atractivo).
+    sumlist(ListaDePopularidades, Atractivo).
 
 popularidadDelPersonaje(Personajes, Popularidad):-
-    member(Personaje, Personajes),
+    member(Personaje, Personajes), %esto no es como usar member en findall?
     popularidad(Personaje, Popularidad).
 
 % Si se trata de una parte de un rompecabezas, el atractivo es 2 si el rompecabezas tiene hasta 2 partes; 
