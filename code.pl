@@ -423,11 +423,10 @@ canjesValidos(Coleccionista, Donador, Canjes) :-
     estiloColeccionista(Donador, Estilo),
     queFiguritasTiene(Coleccionista, FiguritasColeccionista),
     queFiguritasTiene(Donador, FiguritasDonador),
-    findall(canje([Recibe],[Entrega]),
-        seleccionCanje(Estilo, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega),
+    findall(canje([Recibe],[Entrega]),armarCanje(Estilo, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega),
         Canjes).
 
-seleccionCanje(Estilo, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega):-
+armarCanje(Estilo, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega):-
     member(Entrega, FiguritasColeccionista),
     member(Recibe, FiguritasDonador),
     cumpleEstilo(Estilo, Donador, [Recibe], [Entrega]).
