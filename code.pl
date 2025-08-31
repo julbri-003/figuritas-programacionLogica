@@ -13,53 +13,52 @@
 %paquete(NumeroDePaquete).
 %donador(Nombre). 
 
-%Andy consiguió las figuritas 2 y 4 en su primer paquete, la 7 y la 6 en el segundo, y la 8, 1, 3 y 5 en el tercero.
+% Andy consiguió las figuritas 2 y 4 en su primer paquete, la 7 y la 6 en el segundo, y la 8, 1, 3 y 5 en el tercero.
 coleccionista(andy, [2, 4], numeroDePaquete(1)).
 coleccionista(andy, [7, 6], numeroDePaquete(2)).
 coleccionista(andy, [8, 1, 3, 5], numeroDePaquete(3)).
 
-%Flor consiguió la 5 tanto en su primer como en su segundo paquete.
+% Flor consiguió la 5 tanto en su primer como en su segundo paquete.
 coleccionista(flor, [5], numeroDePaquete(1)).
 coleccionista(flor, [5], paquete(2)).
 
-%Flor consiguió las figuritas 4 y 7 porque se las dio Andy
+% Flor consiguió las figuritas 4 y 7 porque se las dio Andy
 coleccionista(flor, [4, 7], donador(andy)).
 
-%Andy, a la figurita 1 la recibió de Flor. 
+% Andy, a la figurita 1 la recibió de Flor. 
 coleccionista(andy, [1], donador(flor)).
 
-%Bobby le dio a Flor la figurita 2 y Flor le dio a Bobby las figuritas 1, 4, y 6.
+% Bobby le dio a Flor la figurita 2 y Flor le dio a Bobby las figuritas 1, 4, y 6.
 coleccionista(bobby, [1,4,6], donador(flor)).
 coleccionista(flor, [2], donador(bobby)).
 
-%Bobby por otro lado consiguió las figuritas 3 y 5 en su primer paquete y la 7 en el segundo.
+% Bobby por otro lado consiguió las figuritas 3 y 5 en su primer paquete y la 7 en el segundo.
 coleccionista(bobby, [3,5], numeroDePaquete(1)).
 coleccionista(bobby, [7], numeroDePaquete(2)).
 
-%Lala sólo abrió un paquete que tenía las figuritas 3, 7 y 1.
+% Lala sólo abrió un paquete que tenía las figuritas 3, 7 y 1.
 coleccionista(lala, [3,7,1], numeroDePaquete(1)).
 
-%Pablito recibió de Lala la 1
+% Pablito recibió de Lala la 1
 coleccionista(pablito, [1], donador(lala)).
 
-%Pablito le dio a Lala la 5.
+% Pablito le dio a Lala la 5.
 coleccionista(lala, [5], donador(pablito)).
 
-%Toto tiene la 1 porque le vino en su primer paquete.
+% Toto tiene la 1 porque le vino en su primer paquete.
 coleccionista(toto, [1], numeroDePaquete(1)).
 
-%Toto le dio la 2 a Pablito.
+% Toto le dio la 2 a Pablito.
 coleccionista(pablito, [2], donador(toto)).
 
-%Toto recibió de Pablito la 6.
+% Toto recibió de Pablito la 6.
 coleccionista(toto, [6], donador(pablito)).
 
-%Juanchi no tiene ninguna figurita.
-%La figurita 9 no la tiene nadie.
+% Juanchi no tiene ninguna figurita.
+% La figurita 9 no la tiene nadie.
 
 % 1) Saber qué figuritas tiene una persona. 
 %si fue recibida de otra persona o la consiguió sacándola de un paquete.  
-
 figuritasObtenidas(Nombre, Figuritas):-
     coleccionista(Nombre, _,_),
     findall(Figurita, tieneFigurita(Nombre, Figurita, _), Figuritas).
@@ -70,7 +69,6 @@ tieneFigurita(Nombre, Figurita, FormaDeObtencion):-
 
 % 2) Relacionar a una persona con una figurita si la tiene repetida, 
 %que se cumple cuando consiguió la figurita en cuestión más de una vez.
-
 tieneRepetida(Nombre, Figurita) :-
     tieneFigurita(Nombre, Figurita, FormaDeObtencion),
     tieneFigurita(Nombre, Figurita, FormaDeObtencion2),
@@ -84,7 +82,6 @@ tieneRepetida(Nombre, Figurita) :-
     
 % 3) Saber si una figurita es rara, que se cumple ante alguna de estas condiciones:
 % nadie la consiguió en los primeros 2 paquetes que abrió,
-
 esRara(Figurita):-
     tieneFigurita(_, Figurita, _),
     not(laConsiguioRapido(Figurita)).
@@ -103,9 +100,6 @@ esRara(Figurita):-
     not(tieneRepetida(_, Figurita)).
 
 % findall se reemplaza por setof cuando no queres q se repitan elementos de la lista
-%totalColeccionistas(Total)- 
-%    setof(Nombre, coleccionista(Nombre, _, _), ListaColeccionistas),
-%    length(ListaColeccionistas, Total). 
 
 totalColeccionistas(Total) :-
     findall(Nombre, coleccionista(Nombre, _, _), Nombres),
@@ -117,9 +111,9 @@ coleccionistasConFigurita(Figurita, Total):- %se podria/ tendria q poner setof e
     setof(Nombre, tieneFigurita(Nombre, Figurita, _), ColeccionistasConFigurita),
     length(ColeccionistasConFigurita, Total).
 
+
 %figurita/2 (Número, Tipo([Personajes])). 
 %   Ej: figurita(1, esBasica([myMelody, kitty]))
-
 %figurita/2(Numero, Tipo). 
 %   Ej: figurita(7, esRompecabezas(restaurante)).
 
@@ -143,6 +137,9 @@ figurita(7, esRompecabezas(restaurante)).
 % La 8 es una figurita básica que incluye a todos los personajes de la franquicia.
 figurita(8, esBasica([kitty, cinnamoroll, badtzMaru, keroppi, pompompurin, gudetama, myMelody, littleTwinStars, kuromi ])).
 
+% agregamos una
+figurita(9, esBrillante(myKitty)).
+
 % Popularidades de los personajes: popularidad(Personaje, Popularidad).
 popularidad(kitty, 5).
 popularidad(cinnamoroll, 4).
@@ -155,7 +152,6 @@ popularidad(littleTwinStars, 2).
 popularidad(kuromi, 5).
 
 % 5) saber si una figurita es valiosa, que se cumple si es rara o si el nivel de atractivo de su imagen es mayor a 7. 
-
 esValiosa(NumeroDeFigurita):-
     tieneFigurita(_, NumeroDeFigurita, _),
     esRara(NumeroDeFigurita).
@@ -264,7 +260,6 @@ nivelDeAtractivoPorFigurita(Figuritas, Atractivo):-
 % existen en el album en el caso de un paquete.
 
 %canje
-%singleton!
 canjePosible(Coleccionista, Donador, canje(FiguritasQueRecibe, FiguritasQueEntrega)):-
     figuritasObtenidas(Coleccionista, FiguritasDelColeccionista),
     figuritasObtenidas(Donador, FiguritasDelDonador),
@@ -279,18 +274,17 @@ paqueteValido(paquete(Figuritas)):-
 % 9) Verificar si una persona hace negocio con un canje, si a partir de dicho canje consigue alguna figurita valiosa, 
 % y todas las figuritas que le da a la otra persona en ese canje no son valiosas.
 
-esNegocio(Coleccionista, canje(FiguritasQueRecibe, FiguritasQueEntrega)) :-
-    recibeValiosaQueNoTiene(Coleccionista, FiguritasQueRecibe),
+esNegocio(Coleccionista, canje(FiguritasQueRecibe, FiguritasQueEntrega)):-
+    coleccionista(Coleccionista, _, _),
+    recibeValiosa(FiguritasQueRecibe),
     soloEntregaNoValiosas(FiguritasQueEntrega).
 
 soloEntregaNoValiosas(FiguritasQueEntrega):-
-    not((member(FiguritaNoValiosa, FiguritaQueEntrega), esValiosa(FiguritaNoValiosa))).
+    forall(member(FiguritaNoValiosa, FiguritasQueEntrega), not(esValiosa(FiguritaNoValiosa))).
 
-recibeValiosaQueNoTiene(Coleccionista, FiguritasQueRecibe):-
+recibeValiosa(FiguritasQueRecibe):-
     esValiosa(FiguritaValiosa),
-    member(FiguritaValiosa, FiguritasQueRecibe),
-    not(tieneFigurita(Coleccionista, FiguritaValiosa, _)). 
-
+    member(FiguritaValiosa, FiguritasQueRecibe). 
 
 % 10) Saber si una persona necesita con urgencia una figurita, lo cual se cumple si le falta esa figurita y…
 % o bien ya consiguió todas las restantes figuritas del álbum,
@@ -298,29 +292,29 @@ recibeValiosaQueNoTiene(Coleccionista, FiguritasQueRecibe):-
 
 % tiene el resto del album
 necesitaConUrgencia(Coleccionista, Figurita):-
-    figuritasObtenidasSinRepes(Coleccionista, FiguritasQueTiene),
-    not(member(Figurita, FiguritasQueTiene)),
-    findall(NumeroDeFigurita, figurita(NumeroDeFigurita, _) , AlbumDeFiguritas),
-    member(Figurita, AlbumDeFiguritas),
-    length(AlbumDeFiguritas, CantidadDeFiguritasDelAlbum),
-    length(FiguritasQueTiene, CantidadDeFiguritasQueTiene),
-    CantidadDelAlbum is CantidadDeFiguritasDelAlbum -1,
-    sonLoMismo(CantidadDelAlbum, CantidadDeFiguritasQueTiene ).
+    noLaTiene(Coleccionista, Figurita, FiguritasQueTiene),
+    findall(NumeroDeFigurita, figurita(NumeroDeFigurita, _) , TodasFiguritas),
+    member(Figurita, TodasFiguritas),
+    forall(todasMenosUna(OtraFigurita, Figurita, TodasFiguritas), member(OtraFigurita, FiguritasQueTiene)).
+
+todasMenosUna(OtraFigurita, Figurita, TodasFiguritas):-
+    member(OtraFigurita, TodasFiguritas),
+    OtraFigurita \= Figurita.
 
 sonLoMismo(CantidadDeFiguritasQueTiene, CantidadDeFiguritasQueTiene).
 
-figuritasObtenidasSinRepes(Coleccionista, FiguritasQueTiene):-
-    coleccionista(Coleccionista, _,_),
-    setof(Figurita , tieneFigurita(Coleccionista , Figurita, _) , FiguritasQueTiene).
-
-
 %tiene ese rompecabezas
 necesitaConUrgencia(Coleccionista, Figurita):-
-    figuritasObtenidas(Coleccionista, FiguritasQueTiene),
-    not(member(Figurita , FiguritasQueTiene)),
+    noLaTiene(Coleccionista, Figurita, FiguritasQueTiene),
     member(FiguritaDelRompecabezas, FiguritasQueTiene),
-    figurita(FiguritaDelRompecabezas, rompecabezas(Imagen)),
-    figurita(Figurita, rompecabezas(Imagen)).
+    figurita(FiguritaDelRompecabezas, esRompecabezas(Imagen)),
+    figurita(Figurita, esRompecabezas(Imagen)).
+
+noLaTiene(Coleccionista, Figurita, FiguritasQueTiene):-
+    figuritasObtenidas(Coleccionista, FiguritasQueTiene),
+    figurita(Figurita, _),
+    not(member(Figurita, FiguritasQueTiene)).
+
 
 % 11) Saber si una persona es una amenaza, que será cierto si dado un conjunto de canjes hace negocio con alguno de ellos
 % y además en todos estos canjes sale ganando, porque fue más interesante lo que obtuvo que lo que dio a cambio.
@@ -356,8 +350,7 @@ canjesValidos(Coleccionista, Donador, Canjes) :-
     estiloColeccionista(Donador, Estilo),
     figuritasObtenidas(Coleccionista, FiguritasColeccionista),
     figuritasObtenidas(Donador, FiguritasDonador),
-    findall(canje([Recibe],[Entrega]),armarCanje(Estilo, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega),
-        Canjes).
+    findall(canje([Recibe],[Entrega]),armarCanje(Estilo, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega), Canjes).
 
 armarCanje(Estilo, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega):-
     member(Entrega, FiguritasColeccionista),
@@ -370,7 +363,7 @@ cumpleEstilo(clasico, Donador, Recibe, _) :-
 
 cumpleEstilo(descartador, Donador, _, Entrega) :-
     forall(member(Figurita, Entrega),
-     tieneRepetida(Donador, Figurita)).
+    tieneRepetida(Donador, Figurita)).
 
 cumpleEstilo(cazafortunas, _, Recibe, _) :-
     member(Figurita, Recibe), 
