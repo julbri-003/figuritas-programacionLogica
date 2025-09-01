@@ -342,38 +342,46 @@ saleGanando(Coleccionista, canje(FiguritasQueRecibe, FiguritasQueEntrega)):-
 
 %estiloColeccionista(Nombre, Estilo).
 estiloColeccionista(flor, clasico).
-estiloColeccionista(bobby, descartador).
+estiloColeccionista(andy, descartador).
 estiloColeccionista(toto, cazafortunas).
-estiloColeccionista(andy, urgido).
+estiloColeccionista(pablito, urgido).
+
+% Recibe: las que recibe el coleccionista del donador
+% Entrega: las que entrega el coleccionista, recibe el donador
 
 canjesValidos(Coleccionista, Donador, Canjes) :-
-    estiloColeccionista(Donador, Estilo),
+    estiloColeccionista(Donador, _),
     figuritasObtenidas(Coleccionista, FiguritasColeccionista),
     figuritasObtenidas(Donador, FiguritasDonador),
-    findall(canje([Recibe],[Entrega]),armarCanje(Estilo, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega), Canjes).
+    tieneRepetida(Coleccionista, FiguritaRepe),
+    findall(canje([Recibe],[FiguritaRepe|Entrega]),armarCanje(FiguritaRepe, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega), Canjes).
 
-armarCanje(Estilo, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega):-
+armarCanje(FiguritaRepe, Donador, FiguritasDonador, FiguritasColeccionista, Recibe, Entrega):-
     member(Entrega, FiguritasColeccionista),
     member(Recibe, FiguritasDonador),
-    cumpleEstilo(Estilo, Donador, [Recibe], [Entrega]).
+    estiloColeccionista(Donador, Estilo),
+    cumpleEstilo(Estilo, Donador, Recibe, Entrega),
+    not(member(FiguritaRepe, [Entrega])).
 
-cumpleEstilo(clasico, Donador, Recibe, _) :-
+cumpleEstilo(clasico, Donador, _, Entrega) :-
     figuritasObtenidas(Donador, FiguritasDonador),
-    forall(member(Figurita, Recibe), not(member(Figurita, FiguritasDonador))).
+    forall(member(Figurita, Entrega), not(member(Figurita, FiguritasDonador))).
 
-cumpleEstilo(descartador, Donador, _, Entrega) :-
-    forall(member(Figurita, Entrega),
-    tieneRepetida(Donador, Figurita)).
+cumpleEstilo(descartador, Donador, Recibe, _) :-
+    forall(member(Figurita, Recibe), tieneRepetida(Donador, Figurita)).
 
-cumpleEstilo(cazafortunas, _, Recibe, _) :-
-    member(Figurita, Recibe), 
+cumpleEstilo(cazafortunas, _, _, Entrega) :-
+    member(Figurita, Entrega), 
     esValiosa(Figurita).
 
-cumpleEstilo(urgido, Donador, Recibe, _) :-
-    member(Figurita, Recibe), 
+cumpleEstilo(urgido, Donador, _, Entrega) :-
+    member(Figurita, Entrega), 
     necesitaConUrgencia(Donador, Figurita).
 
 %%%% si tuviera q cumplir todos se puede agregar algo asi, reemplazo cumpleEstilo por cumpleTodos
 cumpleTodosLosEstilos(Donador, Recibe, Entrega) :-
     forall(estiloColeccionista(Donador, Estilo), 
     cumpleEstilo(Estilo, Donador, Recibe, Entrega)).
+
+
+
