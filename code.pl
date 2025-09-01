@@ -259,7 +259,7 @@ nivelDeAtractivoPorFigurita(Figuritas, Atractivo):-
 % lo que implica que ambas personas tienen las figuritas que dicen dar en el caso de un canje, y que las figuritas 
 % existen en el album en el caso de un paquete.
 
-%canje
+%canje([1,2,3], [4]).
 canjePosible(Coleccionista, Donador, canje(FiguritasQueRecibe, FiguritasQueEntrega)):-
     figuritasObtenidas(Coleccionista, FiguritasDelColeccionista),
     figuritasObtenidas(Donador, FiguritasDelDonador),
@@ -340,7 +340,7 @@ saleGanando(Coleccionista, canje(FiguritasQueRecibe, FiguritasQueEntrega)):-
 % cazafortunas: Alguna de las figuritas que recibiría es valiosa % das una figurita valiosa
 % urgido: Recibiría al menos una figurita que necesita con urgencia 
 
-%coleccionista(Estilo).
+%estiloColeccionista(Nombre, Estilo).
 estiloColeccionista(flor, clasico).
 estiloColeccionista(bobby, descartador).
 estiloColeccionista(toto, cazafortunas).
