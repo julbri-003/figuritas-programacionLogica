@@ -20,7 +20,7 @@ coleccionista(andy, [8, 1, 3, 5], numeroDePaquete(3)).
 
 % Flor consiguió la 5 tanto en su primer como en su segundo paquete.
 coleccionista(flor, [5], numeroDePaquete(1)).
-coleccionista(flor, [5], paquete(2)).
+coleccionista(flor, [5], numeroDePaquete(2)).
 
 % Flor consiguió las figuritas 4 y 7 porque se las dio Andy
 coleccionista(flor, [4, 7], donador(andy)).
